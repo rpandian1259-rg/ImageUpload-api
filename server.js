@@ -1,21 +1,29 @@
+//import express to create the api server
 const express = require("express");
 
+//import path to create the upload folder url
+const path = require("path");
+
+//import fs to create folders when the server starts
 const fs = require("fs");
 
+//create the express application
 const app = express();
+
+//import all upload routes
 const uploadRoutes = require("./routes/uploadRoutes");
 
-//create the folder if they not exists
+//create the upload folder if it does not exist
 fs.mkdirSync("upload",({recursive:true}))
 fs.mkdirSync("temp",({recursive:true}))
 
-// Serve uploaded images
+//serve processed images from the upload folder
 app.use("/upload",express.static(path.join(__dirname,"upload")));
 
-//routes
+//connect the upload routes with the api path
 app.use("/api",uploadRoutes);
 
-//error handler
+//handle errors from multer, sharp and the upload controllers
 app.use((err,req,res,next)=>{
     if(err.message){
         return res.status(400).json({
@@ -25,7 +33,7 @@ app.use((err,req,res,next)=>{
     next(err);
 })
 
-//server start
+//start the server on port 5000
 app.listen(5000,()=>{
     console.log("server running on port 5000");
 })
