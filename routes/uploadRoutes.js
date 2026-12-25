@@ -1,22 +1,22 @@
-//import express to create the router
+// Import Express to create the router.
 const express = require("express");
 const router = express.Router();
 
-//import the multer upload middleware
+// Import the Multer upload middleware.
 const uploadMiddleware = require("../middleware/uploadMiddleware");
 
-//import the single and multiple upload controllers
-const{singleUpload,multipleUpload} = require("../controllers/uploadControllers")
+// Import the single- and multiple-upload controllers.
+const { singleUpload, multipleUpload } = require("../controllers/uploadControllers");
 
-//upload one image with the image field name
+// Upload one image using the "image" form-data field.
 router.post("/single",
     uploadMiddleware.single("image"),
     singleUpload);
 
-//upload up to four images with the image field name
+// Upload up to four images using the "image" form-data field.
 router.post("/multiple",
-    uploadMiddleware.array("image",4),
+    uploadMiddleware.array("image", 4),
     multipleUpload);
 
-//export the upload router to the server
+// Export the upload router to the server.
 module.exports = router;

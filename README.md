@@ -1,21 +1,25 @@
-# image upload api
+# Image Upload API
 
-This is a simple image upload api made with express, multer and sharp.
+A small Express API for uploading, validating, resizing, and converting images.
+Uploaded JPEG, PNG, and WebP files are converted to WebP format and saved in the
+`upload/` directory.
 
-The api accepts jpeg, png and webp images. Every uploaded image is resized,
-compressed and saved as a webp image.
+## Features
 
-## features
+- Single-image and multiple-image upload endpoints
+- JPEG, PNG, and WebP validation
+- A maximum file size of 2 MB per image
+- A maximum of four images per multiple-upload request
+- Resizing to fit within 500 × 500 pixels without enlarging smaller images
+- WebP output compressed at quality 80
+- Automatic cleanup of temporary source files
 
-- single image upload
-- multiple image upload
-- image type validation
-- maximum file size of 2 mb
-- maximum of 4 images for multiple upload
-- image resize up to 500px
-- temporary file cleanup
+## Requirements
 
-## install
+- Node.js
+- npm
+
+## Installation
 
 Install the project dependencies:
 
@@ -23,46 +27,42 @@ Install the project dependencies:
 npm install
 ```
 
-## run the project
+## Running the project
 
-Start the server with:
+Start the server:
 
 ```bash
 node server.js
 ```
 
-The server runs on:
+The server listens on:
 
 ```text
 http://localhost:5000
 ```
 
-## api endpoints
+## API endpoints
 
-### upload one image
+### Upload one image
 
-```text
-POST /api/single
-```
+`POST /api/single`
 
-Use `image` as the form-data field name.
+Send the image as multipart form data using the field name `image`.
 
-Example using curl:
+Example:
 
 ```bash
-curl -X POST http://localhost:5000/api/single \
-  -F "image=@image.jpg"
+curl -X POST http://localhost:5000/api/single -F "image=@image.jpg"
 ```
 
-### upload multiple images
+### Upload multiple images
 
-```text
-POST /api/multiple
-```
+`POST /api/multiple`
 
-Use `image` as the form-data field name for every file.
+Send up to four images as multipart form data. Use the field name `image` for
+each file.
 
-Example using curl:
+Example:
 
 ```bash
 curl -X POST http://localhost:5000/api/multiple \
@@ -70,11 +70,11 @@ curl -X POST http://localhost:5000/api/multiple \
   -F "image=@image2.png"
 ```
 
-## response
+## Responses
 
-After a successful upload, the api returns the uploaded file name and path.
+### Successful single upload
 
-Example:
+The API returns HTTP 200 and the generated WebP file name and URL path:
 
 ```json
 {
@@ -86,13 +86,45 @@ Example:
 }
 ```
 
-Uploaded images can be viewed from:
+### Successful multiple upload
 
-```text
-http://localhost:5000/upload/file-name.webp
+The API returns HTTP 200 with a `files` array containing one object per image:
+
+```json
+{
+  "message": "Multiple images uploaded successfully",
+  "files": [
+    {
+      "filename": "generated-file-name.webp",
+      "path": "/upload/generated-file-name.webp"
+    }
+  ]
+}
 ```
 
-## project structure
+## Viewing uploaded images
+
+Processed images are served statically at:
+
+```text
+http://localhost:5000/upload/generated-file-name.webp
+```
+
+## Error responses
+
+Validation and upload errors return HTTP 400 with a JSON message:
+
+```json
+{
+  "message": "Only JPEG, PNG and WebP images are allowed"
+}
+```
+
+The API returns an error when no image is provided, the file is not a supported
+image type, the file is larger than 2 MB, or more than four images are sent to
+the multiple-upload endpoint.
+
+## Project structure
 
 ```text
 image-upload-api/
@@ -104,6 +136,6 @@ image-upload-api/
 |   `-- uploadRoutes.js
 |-- server.js
 |-- package.json
-|-- temp/
-`-- upload/
+|-- temp/                  # Temporary source files; ignored by Git
+`-- upload/                # Processed WebP files; ignored by Git
 ```
