@@ -64,7 +64,6 @@ const processImage = async (file) => {
 
 const singleUpload = async (req, res, next) => {
   try {
-    //return an error when no image was sent
     if (!req.file) {
       return res.status(400).json({
         message: "Please upload an image",
@@ -74,7 +73,6 @@ const singleUpload = async (req, res, next) => {
     //process the uploaded image
     const result = await processImage(req.file);
 
-    //return the processed file details
     return res.status(200).json({
       message: "Single image uploaded successfully",
       file: result,
@@ -84,13 +82,7 @@ const singleUpload = async (req, res, next) => {
     next(error);
   } finally {
     if (req.file) {
-      console.log("Deleting temp file:", req.file.path);
-
-      await deletetempfile(req.file.path).catch((error) => {
-        console.log("Temp file deletion failed:", error.message);
-      });
-
-      console.log("Temp file cleanup completed");
+      await deletetempfile(req.file.path).catch(() => {});
     }
   }
 };
